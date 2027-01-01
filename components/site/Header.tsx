@@ -77,7 +77,7 @@ export function Header({ isAuthenticated, isContentAdmin = false }: { isAuthenti
         </Link>
 
         <nav className="hidden items-center justify-end gap-7 lg:flex">
-          {isContentAdmin && <Link className="nav-link" href="/studio">CREATOR STUDIO</Link>}
+          {isContentAdmin && <a className="nav-link" href="/studio">CREATOR STUDIO</a>}
           <Link className="nav-link nav-link-accent" href="/members">
             SUBSCRIBE
           </Link>
@@ -88,9 +88,9 @@ export function Header({ isAuthenticated, isContentAdmin = false }: { isAuthenti
 
         <div className="flex items-center justify-self-end gap-4 lg:hidden">
           {isContentAdmin && (
-            <Link className="text-[10px] font-semibold tracking-[0.16em] text-coral" href="/studio">
+            <a className="text-[10px] font-semibold tracking-[0.16em] text-coral" href="/studio">
               STUDIO
-            </Link>
+            </a>
           )}
           <Link
             className="text-[10px] font-semibold tracking-[0.2em] text-coral"
@@ -153,7 +153,7 @@ export function Header({ isAuthenticated, isContentAdmin = false }: { isAuthenti
               )}
             </div>
           ))}
-          {isContentAdmin && <Link className="mobile-nav-subitem" href="/studio" onClick={() => setOpen(false)}>CREATOR STUDIO</Link>}
+          {isContentAdmin && <a className="mobile-nav-subitem" href="/studio" onClick={() => setOpen(false)}>CREATOR STUDIO</a>}
           <Link
             className="mt-3 border border-coral/50 px-4 py-4 text-center text-xs font-semibold tracking-[0.22em] text-coral"
             href={isAuthenticated ? '/account' : '/login'}

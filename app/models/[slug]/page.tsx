@@ -8,6 +8,7 @@ import { isStripeOneTimeCheckoutReady } from '@/lib/billing/stripe';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentMembership, membershipAllows } from '@/lib/membership';
 import { PrivateCatalogueExperience } from './PrivateCatalogueExperience';
+import { getContentAdminState } from '@/lib/content-admin';
 
 type ModelPageProps = {
   params: Promise<{ slug: string }>;
@@ -18,6 +19,7 @@ export default async function ModelDetailPage({ params, searchParams }: ModelPag
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const model = models.find((item) => item.slug === slug);
   if (!model) notFound();
+  const adminState = await getContentAdminState();
   const admin = createAdminClient();
   const [{ data: catalogue, error: catalogueError }, { data: { user } }, membership] = await Promise.all([
     admin.from('catalogues').select('id,title,description,stripe_price_id,status')
@@ -34,7 +36,7 @@ export default async function ModelDetailPage({ params, searchParams }: ModelPag
       .eq('user_id', user.id).eq('catalogue_id', catalogue.id).eq('status', 'paid').maybeSingle();
     purchased = Boolean(purchase);
   }
-  const canView = Boolean(catalogue?.status === 'published' && (purchased || membershipAllows(membership, 'impura')));
+  const canView = Boolean(adminState.authorized || (catalogue?.status === 'published' && (purchased || membershipAllows(membership, 'impura'))));
 
   return (
     <PageShell>
