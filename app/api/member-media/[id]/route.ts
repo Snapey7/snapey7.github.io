@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentMembership, membershipAllows } from '@/lib/membership';
 import { createR2ReadUrl, R2_MEDIA_BUCKET_MARKER } from '@/lib/member-media-r2';
+import { getContentAdminState } from '@/lib/content-admin';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   const membership = await getCurrentMembership().catch(() => null);
+  const contentAdmin = await getContentAdminState().catch(() => null);
   const { id } = await context.params;
   const supabase = await import('@/lib/supabase/server').then((module) => module.createClient());
   const { data: { user } } = await supabase.auth.getUser();
@@ -19,7 +21,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     .eq('id', id)
     .maybeSingle();
   if (error || !media) return new Response('Not found.', { status: 404 });
-  let entitled = membershipAllows(membership, media.min_tier);
+  let entitled = Boolean(contentAdmin?.authorized) || membershipAllows(membership, media.min_tier);
   if (media.catalogue_id) {
     const { data: catalogue } = await admin.from('catalogues').select('status').eq('id', media.catalogue_id).maybeSingle();
     if (catalogue?.status !== 'published') entitled = false;
